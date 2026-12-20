@@ -523,6 +523,7 @@ import level518 from './entries/518'
 import level519 from './entries/519'
 import level520 from './entries/520'
 import level521 from './entries/521'
+import level522 from './entries/522'
 
 export const LEVELS: Level[] = [
   level1,
@@ -1046,4 +1047,5 @@ export const LEVELS: Level[] = [
   level519,
   level520,
   level521,
+  level522,
 ]
