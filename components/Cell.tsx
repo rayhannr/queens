@@ -23,7 +23,7 @@ export function Cell({ row, col, state, region, isConflicted, showLetters, onCli
       data-col={col}
       onClick={onClick}
       onPointerDown={onPointerDown}
-      className={`group relative flex aspect-square w-full touch-none select-none items-center justify-center rounded-md border transition-all duration-150 ${
+      className={`cell-container group relative flex aspect-square w-full touch-none select-none items-center justify-center rounded-md border transition-all duration-150 ${
         isConflicted ? 'border-red-500 ring-2 ring-red-500/70' : 'border-black/10 dark:border-white/10'
       } hover:brightness-110 active:scale-95`}
       style={{ backgroundColor: region.bg }}
@@ -31,7 +31,7 @@ export function Cell({ row, col, state, region, isConflicted, showLetters, onCli
     >
       {showLetters && state === 'empty' && (
         <span
-          className="pointer-events-none select-none text-[clamp(14px,4vw,26px)] font-medium leading-none"
+          className="cell-letter pointer-events-none select-none font-medium leading-none"
           style={{ color: region.fg, textShadow: '0 1px 2px rgba(0,0,0,0.35)' }}
         >
           {region.letter}
@@ -40,7 +40,7 @@ export function Cell({ row, col, state, region, isConflicted, showLetters, onCli
 
       {state === 'queen' && (
         <span
-          className={`animate-queen-pop text-[clamp(14px,4vw,28px)] leading-none drop-shadow-sm ${isConflicted ? 'text-red-600' : ''}`}
+          className={`cell-queen animate-queen-pop leading-none drop-shadow-sm ${isConflicted ? 'text-red-600' : ''}`}
           style={{ color: isConflicted ? undefined : region.fg }}
         >
           ♛

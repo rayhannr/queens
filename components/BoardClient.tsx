@@ -6,7 +6,7 @@ import type { Level } from '@/lib/generator/types'
 const Board = dynamic(() => import('./Board').then(m => m.Board), {
   ssr: false,
   loading: () => (
-    <div className="flex aspect-square w-full max-w-[min(90vw,560px)] animate-pulse items-center justify-center rounded-xl bg-black/5 dark:bg-white/5">
+    <div className="level-board-width flex aspect-square w-full animate-pulse items-center justify-center rounded-xl bg-black/5 dark:bg-white/5">
       <span className="text-sm text-zinc-400">Loading board…</span>
     </div>
   )

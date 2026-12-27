@@ -17,8 +17,8 @@ export default async function LevelPage({ params }: { params: Promise<{ id: stri
   if (!level) notFound()
 
   return (
-    <div className="flex min-h-screen flex-col items-center bg-linear-to-b from-zinc-50 to-zinc-100 px-6 py-12 dark:from-transparent dark:to-transparent">
-      <div className="flex w-full max-w-2xl flex-col items-center gap-6">
+    <div className="level-page-layout flex min-h-screen flex-col items-center bg-linear-to-b from-zinc-50 to-zinc-100 px-6 py-12 dark:from-transparent dark:to-transparent">
+      <div className="level-page-content flex w-full max-w-2xl flex-col items-center gap-6">
         <div className="flex w-full items-center justify-between">
           <Link href="/" className="text-sm font-medium text-zinc-500 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">
             ← Levels

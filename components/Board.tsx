@@ -153,8 +153,8 @@ export function Board({ level, levelNumber, prevId, nextId }: { level: Level; le
   }, [queens, level.regions, size])
 
   return (
-    <div className="flex w-full flex-col items-center gap-5">
-      <div className="flex w-full max-w-[min(90vw,560px)] flex-wrap items-center justify-between gap-x-3 gap-y-2 text-sm text-zinc-600 dark:text-zinc-400">
+    <div className="level-board-stack flex w-full flex-col items-center gap-5">
+      <div className="level-board-width flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 text-sm text-zinc-600 dark:text-zinc-400">
         <div className="flex items-center gap-3">
           <span className="whitespace-nowrap">
             {placed} / {size} queens placed
@@ -217,14 +217,17 @@ export function Board({ level, levelNumber, prevId, nextId }: { level: Level; le
         </div>
       </div>
 
-      <div className="relative w-full max-w-[min(90vw,560px)]">
+      <div className="level-board-width relative w-full">
         <div
           ref={gridRef}
           onPointerMove={handlePointerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
-          className="grid gap-1 rounded-xl bg-black/5 p-2 shadow-inner dark:bg-white/5 sm:gap-1.5 sm:p-3"
-          style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
+          className="grid aspect-square gap-1 rounded-xl bg-black/5 p-2 shadow-inner dark:bg-white/5 sm:gap-1.5 sm:p-3"
+          style={{
+            gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
+            gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`
+          }}
         >
           {board.map((row, r) =>
             row.map((state, c) => (
