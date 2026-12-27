@@ -12,7 +12,9 @@ import { CrownBurstLayer, type Spawn } from './three/CrownBurst'
 import { WinConfetti } from './three/WinConfetti'
 
 export function Board({ level, levelNumber, prevId, nextId }: { level: Level; levelNumber?: number; prevId?: string; nextId?: string }) {
-  const { board, queens, conflictedQueens, isFinished, onClickCell, paintCell, undo, canUndo, reset } = useQueensGame(level.regions)
+  const { board, queens, conflictedQueens, isFinished, onClickCell, paintCell, undo, redo, canUndo, canRedo, reset } = useQueensGame(
+    level.regions
+  )
   const placed = queens.length
   const size = level.regions.length
 
@@ -82,14 +84,22 @@ export function Board({ level, levelNumber, prevId, nextId }: { level: Level; le
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      const modifier = e.ctrlKey || e.metaKey
+      if (!modifier) return
+
+      const key = e.key.toLowerCase()
+      if (key === 'z') {
         e.preventDefault()
-        undo()
+        if (e.shiftKey) redo()
+        else undo()
+      } else if (key === 'y') {
+        e.preventDefault()
+        redo()
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [undo])
+  }, [undo, redo])
 
   const prevQueensRef = useRef<Position[]>([])
   const gridRef = useRef<HTMLDivElement>(null)
@@ -181,9 +191,21 @@ export function Board({ level, levelNumber, prevId, nextId }: { level: Level; le
             type="button"
             onClick={undo}
             disabled={!canUndo}
+            title="Undo (Ctrl/Cmd+Z)"
+            aria-label="Undo last move"
             className="rounded-full border border-black/10 px-3 py-1 text-xs font-medium transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent dark:border-white/10 dark:hover:bg-white/10"
           >
             Undo
+          </button>
+          <button
+            type="button"
+            onClick={redo}
+            disabled={!canRedo}
+            title="Redo (Ctrl/Cmd+Y)"
+            aria-label="Redo move"
+            className="rounded-full border border-black/10 px-3 py-1 text-xs font-medium transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent dark:border-white/10 dark:hover:bg-white/10"
+          >
+            Redo
           </button>
           <button
             type="button"

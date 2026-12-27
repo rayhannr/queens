@@ -24,21 +24,23 @@ interface HistoryEntry {
   row: number
   col: number
   prev: CellState
+  next: CellState
 }
 
 interface GameState {
   board: CellState[][]
   queens: Position[]
   history: HistoryEntry[]
+  redoHistory: HistoryEntry[]
 }
 
 function emptyState(size: number): GameState {
-  return { board: emptyBoard(size), queens: [], history: [] }
+  return { board: emptyBoard(size), queens: [], history: [], redoHistory: [] }
 }
 
 export function useQueensGame(regions: RegionLetter[][]) {
   const size = regions.length
-  const [{ board, queens, history }, setState] = useState<GameState>(() => emptyState(size))
+  const [{ board, queens, history, redoHistory }, setState] = useState<GameState>(() => emptyState(size))
 
   const conflictedQueens = useMemo(() => {
     const conflicted = new Set<string>()
@@ -77,7 +79,7 @@ export function useQueensGame(regions: RegionLetter[][]) {
 
       const nextBoard = prevBoard.map(r => r.slice())
       nextBoard[row][col] = next
-      return { board: nextBoard, queens: nextQueens, history: [...prevHistory, { row, col, prev: current }] }
+      return { board: nextBoard, queens: nextQueens, history: [...prevHistory, { row, col, prev: current, next }], redoHistory: [] }
     })
   }, [])
 
@@ -95,13 +97,13 @@ export function useQueensGame(regions: RegionLetter[][]) {
 
       const nextBoard = prevBoard.map(r => r.slice())
       nextBoard[row][col] = to
-      return { board: nextBoard, queens: nextQueens, history: [...prevHistory, { row, col, prev: from }] }
+      return { board: nextBoard, queens: nextQueens, history: [...prevHistory, { row, col, prev: from, next: to }], redoHistory: [] }
     })
   }, [])
 
   const undo = useCallback(() => {
-    setState(({ board: prevBoard, queens: prevQueens, history: prevHistory }) => {
-      if (prevHistory.length === 0) return { board: prevBoard, queens: prevQueens, history: prevHistory }
+    setState(({ board: prevBoard, queens: prevQueens, history: prevHistory, redoHistory: prevRedoHistory }) => {
+      if (prevHistory.length === 0) return { board: prevBoard, queens: prevQueens, history: prevHistory, redoHistory: prevRedoHistory }
 
       const last = prevHistory[prevHistory.length - 1]
       const current = prevBoard[last.row][last.col]
@@ -115,7 +117,26 @@ export function useQueensGame(regions: RegionLetter[][]) {
 
       const nextBoard = prevBoard.map(r => r.slice())
       nextBoard[last.row][last.col] = last.prev
-      return { board: nextBoard, queens: nextQueens, history: prevHistory.slice(0, -1) }
+      return { board: nextBoard, queens: nextQueens, history: prevHistory.slice(0, -1), redoHistory: [...prevRedoHistory, last] }
+    })
+  }, [])
+
+  const redo = useCallback(() => {
+    setState(({ board: prevBoard, queens: prevQueens, history: prevHistory, redoHistory: prevRedoHistory }) => {
+      if (prevRedoHistory.length === 0) return { board: prevBoard, queens: prevQueens, history: prevHistory, redoHistory: prevRedoHistory }
+
+      const last = prevRedoHistory[prevRedoHistory.length - 1]
+      let nextQueens = prevQueens
+
+      if (last.next === 'queen') {
+        nextQueens = [...prevQueens, { row: last.row, col: last.col }]
+      } else if (last.prev === 'queen') {
+        nextQueens = prevQueens.filter(q => q.row !== last.row || q.col !== last.col)
+      }
+
+      const nextBoard = prevBoard.map(r => r.slice())
+      nextBoard[last.row][last.col] = last.next
+      return { board: nextBoard, queens: nextQueens, history: [...prevHistory, last], redoHistory: prevRedoHistory.slice(0, -1) }
     })
   }, [])
 
@@ -123,5 +144,17 @@ export function useQueensGame(regions: RegionLetter[][]) {
     setState(emptyState(size))
   }, [size])
 
-  return { board, queens, conflictedQueens, isFinished, onClickCell, paintCell, undo, canUndo: history.length > 0, reset }
+  return {
+    board,
+    queens,
+    conflictedQueens,
+    isFinished,
+    onClickCell,
+    paintCell,
+    undo,
+    redo,
+    canUndo: history.length > 0,
+    canRedo: redoHistory.length > 0,
+    reset
+  }
 }
